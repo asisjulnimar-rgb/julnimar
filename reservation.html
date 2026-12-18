@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservations - Quezon Beach Patikul Sulu Online Reservation and Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* ===== BASE RESET ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body, html {
+            height: 100%;
+            background-color: #fefaf3;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* ===== TOP HEADER ===== */
+        .top-header {
+            background: linear-gradient(135deg, #2a9d8f 0%, #264653 100%);
+            color: #fefaf3;
+            padding: 12px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            box-shadow: 0 4px 20px rgba(38, 70, 83, 0.25);
+            z-index: 10;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fefaf3;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .mobile-menu-toggle:hover { background: rgba(255, 255, 255, 0.22); }
+
+        .logo-wrapper {
+            position: relative;
+            width: 56px;
+            height: 56px;
+            flex-shrink: 0;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        .header-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #fefaf3;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            background: #ffffff;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-wrapper:hover .header-logo { transform: scale(1.06) rotate(-3deg); }
+
+        .logo-wrapper::after {
+            content: '\f030';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(38, 70, 83, 0.7);
+            color: #fefaf3;
+            border-radius: 50%;
+            font-size: 1rem;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+        }
+
+        .logo-wrapper:hover::after { opacity: 1; }
+
+        #logoUpload { display: none; }
+
+        .header-title {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        .header-title h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #fefaf3;
+            line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-title .subtitle {
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #e9c46a;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-title .subtitle::before {
+            content: '';
+            width: 20px;
+            height: 1px;
+            background: #e9c46a;
+            display: inline-block;
+        }
+
+        .header-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px 6px 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #fefaf3;
+            flex-shrink: 0;
+            backdrop-filter: blur(6px);
+            transition: 0.25s ease;
+            cursor: pointer;
+        }
+        .header-chip:hover { background: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+        .header-chip i { color: #e9c46a; font-size: 0.85rem; }
+
+        .header-chip img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fefaf3;
+            background: #fff;
+        }
+
+        .body-wrapper {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(38, 70, 83, 0.55);
+            z-index: 99;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: #264653;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-top {
+            height: 80px;
+            background: linear-gradient(135deg, #21867a, #2a9d8f);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            color: #fefaf3;
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-top-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-top i { color: #e9c46a; font-size: 1.1rem; }
+
+        .sidebar-close-btn {
+            display: none;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: #fefaf3;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .sidebar-close-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+        .sidebar-nav { padding: 20px 0; flex: 1; }
+        .sidebar-nav nav { display: flex; flex-direction: column; }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: #c9d6d4;
+            text-decoration: none;
+            font-size: 16px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            color: #fefaf3;
+            background-color: #1d3a44;
+            border-left: 4px solid #e9c46a;
+        }
+
+        .sidebar-nav a:last-child:hover { color: #f4a261; border-left: 4px solid #e76f51; }
+
+        .main-content {
+            flex: 1;
+            background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=2073&q=80');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .main-content::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(254, 250, 243, 0.88);
+            z-index: 0;
+        }
+
+        .r-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .page-header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(42, 157, 143, 0.08);
+        }
+
+        .page-header h2 { font-size: 1.5rem; color: #264653; font-weight: 700; }
+        .page-header h2 i { color: #2a9d8f; margin-right: 10px; }
+
+        .btn-primary {
+            background: #2a9d8f; color: white; border: none;
+            padding: 10px 20px; border-radius: 40px; font-weight: 600;
+            cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px;
+            font-family: inherit;
+        }
+        .btn-primary:hover { background: #21867a; transform: translateY(-2px); }
+
+        .btn-secondary {
+            background: #e9f5f2; color: #264653; border: none;
+            padding: 10px 20px; border-radius: 40px; font-weight: 500; cursor: pointer;
+            transition: 0.2s; font-family: inherit;
+        }
+        .btn-secondary:hover { background: #d8ebe6; }
+
+        .uploadable-image {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            background: linear-gradient(135deg, #2a9d8f, #264653);
+        }
+        .uploadable-image img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+            transition: transform 0.35s ease;
+        }
+        .uploadable-image:hover img { transform: scale(1.05); }
+        .uploadable-image::after {
+            content: '\f030';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(38, 70, 83, 0.65);
+            color: #fefaf3; font-size: 1.6rem;
+            opacity: 0; transition: opacity 0.25s ease;
+            pointer-events: none;
+        }
+        .uploadable-image:hover::after { opacity: 1; }
+
+        .booking-hero {
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(42, 157, 143, 0.12);
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            min-height: 220px;
+            border: 2px solid transparent;
+            transition: 0.25s ease;
+        }
+        .booking-hero:hover {
+            border-color: #2a9d8f;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(42, 157, 143, 0.2);
+        }
+        .booking-hero-image { min-height: 220px; width: 100%; }
+        .booking-hero-content {
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 12px;
+        }
+        .booking-hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #dcefe0;
+            color: #3d7a48;
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: fit-content;
+        }
+        .booking-hero-tag i { font-size: 0.5rem; }
+        .booking-hero-content h2 {
+            font-size: 1.6rem;
+            color: #264653;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: 0.3px;
+        }
+        .booking-hero-content p { color: #8d99ae; font-size: 0.9rem; line-height: 1.5; }
+        .booking-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+
+        .reservation-preview {
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(42, 157, 143, 0.12);
+            border: 2px solid transparent;
+            transition: 0.25s ease;
+        }
+        .reservation-preview:hover {
+            border-color: #2a9d8f;
+            transform: translateY(-3px);
+        }
+        .reservation-preview-header {
+            padding: 18px 24px;
+            background: linear-gradient(135deg, #2a9d8f, #21867a);
+            color: #fefaf3;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .reservation-preview-header h3 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .reservation-preview-header h3 i { color: #e9c46a; }
+        .reservation-preview-header .count {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .reservation-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            padding: 24px;
+        }
+        .reservation-item {
+            background: #fefaf3;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1.5px solid #e8f0ed;
+            transition: 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .reservation-item:hover {
+            border-color: #2a9d8f;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(42, 157, 143, 0.15);
+        }
+        .reservation-item-image { height: 140px; width: 100%; }
+        .reservation-item-body {
+            padding: 16px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+        .reservation-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .reservation-item h4 {
+            color: #264653; font-size: 1.05rem; font-weight: 800; margin: 0;
+        }
+        .reservation-item .price {
+            color: #2a9d8f; font-weight: 800; font-size: 1rem; white-space: nowrap;
+        }
+        .reservation-item p { color: #8d99ae; font-size: 0.82rem; line-height: 1.4; margin: 0; }
+        .reservation-meta {
+            display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px;
+            font-size: 0.75rem; color: #264653;
+        }
+        .reservation-meta span {
+            display: flex; align-items: center; gap: 4px; font-weight: 600;
+        }
+        .reservation-meta i { color: #2a9d8f; }
+        .reservation-item-actions {
+            display: flex; gap: 8px; margin-top: auto; padding-top: 10px;
+        }
+        .reservation-item-actions .btn-primary,
+        .reservation-item-actions .btn-secondary {
+            flex: 1; justify-content: center; font-size: 0.82rem; padding: 9px 14px;
+        }
+
+        .search-bar {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 15px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(42, 157, 143, 0.08);
+        }
+        .search-bar input, .search-bar select {
+            padding: 10px 15px; border-radius: 40px; border: 1px solid #d8e2dc;
+            background: #fefaf3; outline: none; flex: 1; min-width: 180px;
+            transition: 0.2s; font-family: inherit;
+        }
+        .search-bar input:focus, .search-bar select:focus { border-color: #2a9d8f; }
+
+        .table-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            flex: 1;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 15px rgba(42, 157, 143, 0.08);
+        }
+        .table-wrapper { overflow-x: auto; flex: 1; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th {
+            text-align: left; padding: 14px 8px; color: #264653; font-weight: 700;
+            border-bottom: 2px solid #d8e2dc; text-transform: uppercase;
+            font-size: 0.72rem; letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        td { padding: 14px 8px; border-bottom: 1px solid #e8f0ed; color: #2c4a56; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f7fbfa; }
+
+        .status {
+            display: inline-block; padding: 4px 12px; border-radius: 40px;
+            font-size: 0.7rem; font-weight: 700; text-transform: capitalize;
+        }
+        .status.confirmed { background: #dcefe0; color: #3d7a48; }
+        .status.pending { background: #fdf0d5; color: #9c6b1f; }
+        .status.cancelled { background: #fbe0da; color: #a53c22; }
+
+        .fee-badge {
+            display: inline-block;
+            background: #dcefe0;
+            color: #3d7a48;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .action-icons i {
+            margin: 0 4px; color: #2a9d8f; background: #e9f5f2; padding: 6px 8px;
+            border-radius: 30px; font-size: 0.75rem; cursor: pointer; transition: 0.15s;
+        }
+        .action-icons i:hover { background: #cfe8e2; transform: scale(1.08); }
+        .action-icons .delete:hover { background: #fbe0da; color: #a53c22; }
+
+        .pagination {
+            margin-top: 15px; font-size: 0.8rem; color: #264653;
+            display: flex; justify-content: flex-end; gap: 14px;
+            border-top: 1px solid #e3ece9; padding-top: 12px;
+        }
+        .page-btn { 
+            background: none; border: none; color: #264653; font-weight: 600; cursor: pointer; 
+            font-size: 0.85rem; transition: 0.2s; font-family: inherit;
+        }
+        .page-btn:hover { color: #2a9d8f; }
+        .page-num { font-weight: 700; color: #2a9d8f; }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(38, 70, 83, 0.55);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; opacity: 0; visibility: hidden;
+            transition: all 0.3s ease; padding: 20px;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-box {
+            background: #fefaf3; border-radius: 20px; padding: 20px;
+            box-shadow: 0 10px 30px rgba(38, 70, 83, 0.25);
+            max-width: 600px; width: 100%; transform: scale(0.9);
+            transition: transform 0.3s ease; position: relative;
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px; border-bottom: 1px solid #e3ece9; padding-bottom: 10px;
+        }
+        .modal-header h3 { margin-bottom: 0; color: #264653; }
+        .modal-header h3 i { color: #2a9d8f; margin-right: 8px; }
+        .modal-close {
+            cursor: pointer; font-size: 1.8rem; color: #8d99ae; line-height: 1;
+            background: none; border: none; font-family: inherit;
+        }
+        .modal-close:hover { color: #e76f51; }
+
+        .form-row { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
+        .form-group { flex: 1 1 180px; display: flex; flex-direction: column; gap: 4px; }
+        .form-group.full-width { flex: 1 1 100%; }
+        .form-group label { font-size: 0.75rem; font-weight: 600; color: #264653; }
+        .form-group input, .form-group select {
+            padding: 10px 14px; border-radius: 40px; border: 1px solid #d8e2dc;
+            background: #ffffff; outline: none; transition: 0.2s;
+            font-family: inherit; font-size: 0.9rem;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #2a9d8f; }
+        .form-actions { display: flex; gap: 10px; margin-top: 10px; }
+
+        .fee-preview {
+            background: #e9f5f2;
+            border: 1px dashed #2a9d8f;
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .fee-preview .fee-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #264653;
+        }
+        .fee-preview .fee-label small {
+            display: block;
+            font-size: 0.7rem;
+            color: #8d99ae;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+        .fee-preview .fee-amount {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #2a9d8f;
+        }
+
+        .details-list { display: flex; flex-direction: column; gap: 10px; }
+        .details-row {
+            display: flex; justify-content: space-between; gap: 14px;
+            padding: 10px 14px; background: #f7fbfa; border-radius: 10px;
+            font-size: 0.9rem; flex-wrap: wrap;
+        }
+        .details-row .details-label {
+            color: #8d99ae; font-weight: 600; font-size: 0.8rem;
+            text-transform: uppercase; letter-spacing: 0.4px;
+        }
+        .details-row .details-value { color: #264653; font-weight: 700; text-align: right; }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+        .success-icon {
+            font-size: 4rem; color: #8ab17d; margin-bottom: 15px;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .profile-preview {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 8px; margin-bottom: 20px;
+        }
+        .profile-preview img {
+            width: 100px; height: 100px; border-radius: 50%; object-fit: cover;
+            border: 3px solid #2a9d8f; box-shadow: 0 8px 22px rgba(42, 157, 143, 0.35);
+            cursor: pointer; transition: transform 0.25s ease; background: #ffffff;
+        }
+        .profile-preview img:hover { transform: scale(1.06) rotate(-3deg); }
+        .profile-preview small {
+            font-size: 0.65rem; color: #b0bfba; letter-spacing: 1px;
+            text-transform: uppercase; font-weight: 700;
+        }
+        .profile-preview .delete-avatar {
+            background: #fbe0da; color: #a53c22; border: none;
+            padding: 4px 10px; border-radius: 30px; font-size: 0.62rem;
+            font-weight: 700; letter-spacing: 0.5px; cursor: pointer;
+            transition: 0.2s; font-family: inherit; margin-top: 2px;
+        }
+        .profile-preview .delete-avatar:hover { background: #f5d0c6; }
+
+        #toast-container {
+            position: fixed; bottom: 20px; right: 20px; z-index: 2000;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            background: #fefaf3; color: #264653; padding: 15px 20px;
+            border-radius: 10px; box-shadow: 0 5px 15px rgba(38, 70, 83, 0.2);
+            border-left: 5px solid #2a9d8f; font-weight: 500; font-size: 0.85rem;
+            display: flex; align-items: center; gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+        .toast.success { border-left-color: #8ab17d; }
+        .toast.success i { color: #6f9a63; }
+        .toast.info { border-left-color: #2a9d8f; }
+        .toast.info i { color: #2a9d8f; }
+
+        @keyframes slideIn { 
+            from { transform: translateX(100%); opacity: 0; } 
+            to { transform: translateX(0); opacity: 1; } 
+        }
+
+        @media (max-width: 900px) {
+            .header-title h1 { font-size: 1.05rem; }
+            .header-chip { padding: 5px 10px 5px 5px; font-size: 0.7rem; }
+            .booking-hero { grid-template-columns: 1fr; }
+            .booking-hero-image { min-height: 180px; max-height: 220px; }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-toggle { display: flex; }
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                width: 280px;
+                max-width: 85vw;
+                transform: translateX(-100%);
+                z-index: 200;
+                box-shadow: 4px 0 25px rgba(0, 0, 0, 0.25);
+            }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-close-btn { display: flex; }
+            .sidebar-overlay.active { display: block; opacity: 1; }
+            .top-header { padding: 10px 16px; gap: 12px; }
+            .logo-wrapper, .header-logo { width: 44px; height: 44px; }
+            .header-title h1 { font-size: 0.95rem; }
+            .header-title .subtitle { font-size: 0.6rem; letter-spacing: 1px; }
+            .header-chip span { display: none; }
+            .header-chip { padding: 4px; }
+            .header-chip img { width: 32px; height: 32px; }
+            .main-content { padding: 16px; }
+            .booking-hero-content h2 { font-size: 1.3rem; }
+            .booking-hero-content { padding: 20px; }
+            .search-bar input, .search-bar select { flex: 1 1 100%; }
+            .page-header { flex-direction: column; align-items: flex-start; }
+            .page-header h2 { font-size: 1.25rem; }
+            .table-panel { padding: 15px; min-height: 320px; }
+            th, td { padding: 10px 6px; font-size: 0.82rem; }
+        }
+
+        @media (max-width: 480px) {
+            .header-title h1 { font-size: 0.85rem; }
+            .header-title .subtitle { font-size: 0.55rem; letter-spacing: 0.8px; }
+            .reservation-preview-grid { grid-template-columns: 1fr; padding: 16px; }
+            .reservation-preview-header { padding: 14px 18px; }
+            .reservation-preview-header h3 { font-size: 0.95rem; }
+            .reservation-item-actions { flex-direction: column; }
+            .booking-hero-content h2 { font-size: 1.1rem; }
+            .booking-hero-actions { flex-direction: column; width: 100%; }
+            .booking-hero-actions .btn-primary,
+            .booking-hero-actions .btn-secondary { width: 100%; justify-content: center; }
+            .fee-preview .fee-amount { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <header class="top-header">
+
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open menu">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="logo-wrapper"
+                 onclick="document.getElementById('logoUpload').click()"
+                 oncontextmenu="removeLogo(event)"
+                 title="Click to change logo • Right-click to reset">
+                <img 
+                    id="logoImg"
+                    class="header-logo" 
+                    alt="Quezon Beach Logo"
+                    src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232a9d8f'/><stop offset='1' stop-color='%23e9f5f2'/></linearGradient></defs><circle cx='100' cy='100' r='98' fill='%23fefaf3' stroke='%231d4e6b' stroke-width='6'/><circle cx='100' cy='100' r='88' fill='url(%23sky)'/><circle cx='140' cy='85' r='22' fill='%23f4c542'/><path d='M12 130 Q100 110 188 130 L188 188 Q100 168 12 188 Z' fill='%231d4e6b'/><text x='100' y='165' text-anchor='middle' font-family='Georgia,serif' font-size='26' font-weight='bold' fill='%23fefaf3'>Q</text><text x='100' y='188' text-anchor='middle' font-family='Arial' font-size='9' fill='%23e9c46a' letter-spacing='1'>PATIKUL SULU</text></svg>"
+                    onerror="this.src='https://via.placeholder.com/64/2a9d8f/fefaf3?text=QB'"
+                >
+            </div>
+            <input type="file" id="logoUpload" accept="image/*" onchange="saveLogo(event)">
+
+            <div class="header-title">
+                <h1>Quezon Beach</h1>
+                <span class="subtitle">Patikul Sulu • Reservations & Management System</span>
+            </div>
+
+            <div class="header-chip" onclick="openAdminProfile()" title="Click to edit admin profile">
+                <img id="adminAvatarChip" 
+                     src="https://cdn-icons-png.flaticon.com/512/149/149071.png" 
+                     alt="Admin">
+                <span id="adminNameChip">Admin</span>
+                <i class="" style="font-size:0.7rem; opacity:0.7;"></i>
+            </div>
+        </header>
+
+          <div class="body-wrapper">
+
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-top">
+                    <div class="sidebar-top-left">
+                        <i class=""></i>
+                        <span>MAIN MENU</span>
+                    </div>
+                    <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close menu">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="sidebar-nav">
+                    <nav>
+                        <a href="dashboard.html"><i class="fas fa-gauge-high"></i> Dashboard</a>
+                        <a href="reservation.html" class="active"><i class="fas fa-calendar-check"></i> Reservation</a>
+                        <a href="guest.html"><i class="fas fa-users"></i> Guest</a>
+                        <a href="report.html"><i class="fas fa-chart-pie"></i> Report</a>
+                        <a href="setting.html"><i class="fas fa-cog"></i> Setting</a>
+                        <a href="support.html"><i class="fas fa-life-ring"></i> Support</a>
+                        <a href="log out.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </nav>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <div class="r-content">
+
+                    <div class="page-header">
+                        <h2><i class="fas fa-calendar-check"></i> Manage Reservations</h2>
+                    </div>
+
+                    <div class="booking-hero">
+                        <div class="uploadable-image booking-hero-image"
+                             onclick="triggerUpload('bookingHeroImage')"
+                             oncontextmenu="removeCustomImage(event, 'bookingHeroImage', 'heroImage')"
+                             title="Click to change photo • Right-click to reset">
+                            <img 
+                                id="heroImage"
+                                src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80"
+                                alt="Quezon Beach Available Booking"
+                                onerror="this.src='https://via.placeholder.com/800x400/2a9d8f/fefaf3?text=Quezon+Beach'"
+                            >
+                        </div>
+                        <div class="booking-hero-content">
+                            <span class="booking-hero-tag">
+                                <i class="fas fa-circle"></i>
+                                Available Now
+                            </span>
+                            <h2>Beachfront Cottages Open for Booking</h2>
+                            <p>Reserve your spot at Quezon Beach Patikul Sulu. Enjoy pristine white sand, crystal-clear waters, and unforgettable sunsets. Entrance fee: ₱10 per person. Cottage rate: ₱500 per day.</p>
+                            <div class="booking-hero-actions">
+                                <button class="btn-primary" onclick="openBookingModal()">
+                                    <i class="fas fa-calendar-plus"></i> Book Now
+                                </button>
+                                <button class="btn-secondary" onclick="showToast('Browse our cottages below!', 'info')">
+                                    <i class="fas fa-eye"></i> View Cottages
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="reservation-preview">
+                        <div class="reservation-preview-header">
+                            <h3><i class="fas fa-calendar-check"></i> Available Reservations</h3>
+                            <span class="count">10 Cottages Ready</span>
+                        </div>
+                        <div class="reservation-preview-grid">
+                            
+                            <div class="reservation-item">
+                                <div class="uploadable-image reservation-item-image"
+                                     onclick="triggerUpload('reservationImage1')"
+                                     oncontextmenu="removeCustomImage(event, 'reservationImage1', 'resImage1')"
+                                     title="Click to change photo • Right-click to reset">
+                                    <img 
+                                        id="resImage1"
+                                        src="https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                                        alt="Cottage 1"
+                                        onerror="this.src='https://via.placeholder.com/400x200/2a9d8f/fefaf3?text=Cottage+1'"
+                                    >
+                                </div>
+                                <div class="reservation-item-body">
+                                    <div class="reservation-item-header">
+                                        <h4>Cottage 1</h4>
+                                        <span class="price">₱500<span style="font-size:0.7rem;">/day</span></span>
+                                    </div>
+                                    <p>A cozy beachfront cottage perfect for couples. Steps away from the shoreline.</p>
+                                    <div class="reservation-meta">
+                                        <span><i class="fas fa-user"></i> 2 Guests</span>
+                                        <span><i class="fas fa-wifi"></i> Wi-Fi</span>
+                                        <span><i class="fas fa-snowflake"></i> Aircon</span>
+                                    </div>
+                                    <div class="reservation-item-actions">
+                                        <button class="btn-primary" onclick="openBookingModal('Cottage 1', 2)">
+                                            <i class="fas fa-plus"></i> Book
+                                        </button>
+                                        <button class="btn-secondary" onclick="viewCottage('Cottage 1')">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reservation-item">
+                                <div class="uploadable-image reservation-item-image"
+                                     onclick="triggerUpload('reservationImage2')"
+                                     oncontextmenu="removeCustomImage(event, 'reservationImage2', 'resImage2')"
+                                     title="Click to change photo • Right-click to reset">
+                                    <img 
+                                        id="resImage2"
+                                        src="https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                                        alt="Cottage 2"
+                                        onerror="this.src='https://via.placeholder.com/400x200/2a9d8f/fefaf3?text=Cottage+2'"
+                                    >
+                                </div>
+                                <div class="reservation-item-body">
+                                    <div class="reservation-item-header">
+                                        <h4>Cottage 2</h4>
+                                        <span class="price">₱500<span style="font-size:0.7rem;">/day</span></span>
+                                    </div>
+                                    <p>Spacious family cottage with grilling area — perfect for group gatherings.</p>
+                                    <div class="reservation-meta">
+                                        <span><i class="fas fa-user"></i> 6 Guests</span>
+                                        <span><i class="fas fa-wifi"></i> Wi-Fi</span>
+                                        <span><i class="fas fa-fire"></i> Grilling</span>
+                                    </div>
+                                    <div class="reservation-item-actions">
+                                        <button class="btn-primary" onclick="openBookingModal('Cottage 2', 6)">
+                                            <i class="fas fa-plus"></i> Book
+                                        </button>
+                                        <button class="btn-secondary" onclick="viewCottage('Cottage 2')">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reservation-item">
+                                <div class="uploadable-image reservation-item-image"
+                                     onclick="triggerUpload('reservationImage3')"
+                                     oncontextmenu="removeCustomImage(event, 'reservationImage3', 'resImage3')"
+                                     title="Click to change photo • Right-click to reset">
+                                    <img 
+                                        id="resImage3"
+                                        src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                                        alt="Cottage 3"
+                                        onerror="this.src='https://via.placeholder.com/400x200/2a9d8f/fefaf3?text=Cottage+3'"
+                                    >
+                                </div>
+                                <div class="reservation-item-body">
+                                    <div class="reservation-item-header">
+                                        <h4>Cottage 3</h4>
+                                        <span class="price">₱500<span style="font-size:0.7rem;">/day</span></span>
+                                    </div>
+                                    <p>Elegant open-air pavilion with the best view of the famous Quezon Beach sunset.</p>
+                                    <div class="reservation-meta">
+                                        <span><i class="fas fa-user"></i> 4 Guests</span>
+                                        <span><i class="fas fa-umbrella-beach"></i> Beachfront</span>
+                                        <span><i class="fas fa-sun"></i> Sunset View</span>
+                                    </div>
+                                    <div class="reservation-item-actions">
+                                        <button class="btn-primary" onclick="openBookingModal('Cottage 3', 4)">
+                                            <i class="fas fa-plus"></i> Book
+                                        </button>
+                                        <button class="btn-secondary" onclick="viewCottage('Cottage 3')">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reservation-item">
+                                <div class="uploadable-image reservation-item-image"
+                                     onclick="triggerUpload('reservationImage4')"
+                                     oncontextmenu="removeCustomImage(event, 'reservationImage4', 'resImage4')"
+                                     title="Click to change photo • Right-click to reset">
+                                    <img 
+                                        id="resImage4"
+                                        src="https://images.unsplash.com/photo-1540541338287-41700207dee6?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                                        alt="Cottage 4"
+                                        onerror="this.src='https://via.placeholder.com/400x200/2a9d8f/fefaf3?text=Cottage+4'"
+                                    >
+                                </div>
+                                <div class="reservation-item-body">
+                                    <div class="reservation-item-header">
+                                        <h4>Cottage 4</h4>
+                                        <span class="price">₱500<span style="font-size:0.7rem;">/day</span></span>
+                                    </div>
+                                    <p>Tropical nipa hut retreat surrounded by palm trees, ideal for small families.</p>
+                                    <div class="reservation-meta">
+                                        <span><i class="fas fa-user"></i> 5 Guests</span>
+                                        <span><i class="fas fa-wifi"></i> Wi-Fi</span>
+                                        <span><i class="fas fa-tree"></i> Garden</span>
+                                    </div>
+                                    <div class="reservation-item-actions">
+                                        <button class="btn-primary" onclick="openBookingModal('Cottage 4', 5)">
+                                            <i class="fas fa-plus"></i> Book
+                                        </button>
+                                        <button class="btn-secondary" onclick="viewCottage('Cottage 4')">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reservation-item">
+                                <div class="uploadable-image reservation-item-image"
+                                     onclick="triggerUpload('reservationImage5')"
+                                     oncontextmenu="removeCustomImage(event, 'reservationImage5', 'resImage5')"
+                                     title="Click to change photo • Right-click to reset">
+                                    <img 
+                                        id="resImage5"
+                                        src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                                        alt="Cottage 5"
+                                        onerror="this.src='https://via.placeholder.com/400x200/2a9d8f/fefaf3?text=Cottage+5'"
+                                    >
+                                </div>
+                                <div class="reservation-item-body">
+                                    <div class="reservation-item-header">
+                                        <h4>Cottage 5</h4>
+                                        <span class="price">₱500<span style="font-size:0.7rem;">/day</span></span>
+                                    </div>
+                                    <p>Modern beach cabana with a private deck overlooking the turquoise sea.</p>
+                                    <div class="reservation-meta">
+                                        <span><i class="fas fa-user"></i> 4 Guests</span>
+                                        <span><i class="fas fa-snowflake"></i> Aircon</span>
+                                        <span><i class="fas fa-water"></i> Sea View</span>
+                                    </div>
+                                    <div class="reservation-item-actions">
+                                        <button class="btn-primary" onclick="openBookingModal('Cottage 5', 4)">
+                                            <i class="fas fa-plus"></i> Book
+                                        </button>
+                                        <button class="btn-secondary" onclick="viewCottage('Cottage 5')">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reservation-item">
+                                <div class="uploadable-image reservation-item-image"
+                                     onclick="triggerUpload('reservationImage6')"
+                                     oncontextmenu="removeCustomImage(event, 'reservationImage6', 'resImage6')"
+                                     title="Click to change photo • Right-click to reset">
+                                    <img 
+                                        id="resImage6"
+                                        src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                                        alt="Cottage 6"
+                                        onerror="this.src='https://via.placeholder.com/400x200/2a9d8f/fefaf3?text=Cottage+6'"
+                                    >
+                                </div>
+                                <div class="reservation-item-body">
+                                    <div class="reservation-item-header">
+                                        <h4>Cottage 6</h4>
+                                        <span class="price">₱500<span style="font-size:0.7rem;">/day</span></span>
+                                    </div>
+                                    <p>Luxury beachfront suite with panoramic ocean views and outdoor shower.</p>
+                                    <div class="reservation-meta">
+                                        <span><i class="fas fa-user"></i> 2 Guests</span>
+                                        <span><i class="fas fa-snowflake"></i> Aircon</span>
+                                        <span><i class="fas fa-umbrella-beach"></i> Beachfront</span>
+                                    </div>
+                                    <div class="reservation-item-actions">
+                                        <button class="btn-primary" onclick="openBookingModal('Cottage 6', 2)">
+                                            <i class="fas fa-plus"></i> Book
+                                        </button>
+                                        <button class="btn-secondary" onclick="viewCottage('Cottage 6')">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reservation-item">
+                                <div class="uploadable-image reservation-item-image"
+                                     onclick="triggerUpload('reservationImage7')"
+                                     oncontextmenu="removeCustomImage(event, 'reservationImage7', 'resImage7')"
+                                     title="Click to change photo • Right-click to reset">
+                                    <img 
+                                        id="resImage7"
+                                        src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                                        alt="Cottage 7"
+                                        onerror="this.src='https://via.placeholder.com/400x200/2a9d8f/fefaf3?text=Cottage+7'"
+                                    >
+                                </div>
+                                <div class="reservation-item-body">
+                                    <div class="reservation-item-header">
+                                        <h4>Cottage 7</h4>
+                                        <span class="price">₱500<span style="font-size:0.7rem;">/day</span></span>
+                                    </div>
+                                    <p>Spacious group pavilion with large dining area, perfect for celebrations.</p>
+                                    <div class="reservation-meta">
+                                        <span><i class="fas fa-user"></i> 8 Guests</span>
+                                        <span><i class="fas fa-fire"></i> Grilling</span>
+                                        <span><i class="fas fa-utensils"></i> Dining</span>
+                                    </div>
+                                    <div class="reservation-item-actions">
+                                        <button class="btn-primary" onclick="openBookingModal('Cottage 7', 8)">
+                                            <i class="fas fa-plus"></i> Book
+                                        </button>
+                                        <button class="btn-secondary" onclick="viewCottage('Cottage 7')">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reservation-item">
+                                <div class="uploadable-image reservation-item-image"
+                                     onclick="triggerUpload('reservationImage8')"
+                                     oncontextmenu="removeCustomImage(event, 'reservationImage8', 'resImage8')"
+                                     title="Click to change photo • Right-click to reset">
+                                    <img 
+                                        id="resImage8"
+                                        src="https://images.unsplash.com/photo-1602002418082-a4443e081dd1?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                                        alt="Cottage 8"
+                                        onerror="this.src='https://via.placeholder.com/400x200/2a9d8f/fefaf3?text=Cottage+8'"
+                                    >
+                                </div>
+                                <div class="reservation-item-body">
+                                    <div class="reservation-item-header">
+                                        <h4>Cottage 8</h4>
+                                        <span class="price">₱500<span style="font-size:0.7rem;">/day</span></span>
+                                    </div>
+                                    <p>Cozy bamboo cottage tucked in a quiet corner, ideal for a peaceful getaway.</p>
+                                    <div class="reservation-meta">
+                                        <span><i class="fas fa-user"></i> 3 Guests</span>
+                                        <span><i class="fas fa-wifi"></i> Wi-Fi</span>
+                                        <span><i class="fas fa-leaf"></i> Garden</span>
+                                    </div>
+                                    <div class="reservation-item-actions">
+                                        <button class="btn-primary" onclick="openBookingModal('Cottage 8', 3)">
+                                            <i class="fas fa-plus"></i> Book
+                                        </button>
+                                        <button class="btn-secondary" onclick="viewCottage('Cottage 8')">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reservation-item">
+                                <div class="uploadable-image reservation-item-image"
+                                     onclick="triggerUpload('reservationImage9')"
+                                     oncontextmenu="removeCustomImage(event, 'reservationImage9', 'resImage9')"
+                                     title="Click to change photo • Right-click to reset">
+                                    <img 
+                                        id="resImage9"
+                                        src="https://images.unsplash.com/photo-1521783988139-89397d761dce?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                                        alt="Cottage 9"
+                                        onerror="this.src='https://via.placeholder.com/400x200/2a9d8f/fefaf3?text=Cottage+9'"
+                                    >
+                                </div>
+                                <div class="reservation-item-body">
+                                    <div class="reservation-item-header">
+                                        <h4>Cottage 9</h4>
+                                        <span class="price">₱500<span style="font-size:0.7rem;">/day</span></span>
+                                    </div>
+                                    <p>Open-air hut with hammocks and a front-row seat to the sunset.</p>
+                                    <div class="reservation-meta">
+                                        <span><i class="fas fa-user"></i> 4 Guests</span>
+                                        <span><i class="fas fa-sun"></i> Sunset View</span>
+                                        <span><i class="fas fa-cocktail"></i> Lounge</span>
+                                    </div>
+                                    <div class="reservation-item-actions">
+                                        <button class="btn-primary" onclick="openBookingModal('Cottage 9', 4)">
+                                            <i class="fas fa-plus"></i> Book
+                                        </button>
+                                        <button class="btn-secondary" onclick="viewCottage('Cottage 9')">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reservation-item">
+                                <div class="uploadable-image reservation-item-image"
+                                     onclick="triggerUpload('reservationImage10')"
+                                     oncontextmenu="removeCustomImage(event, 'reservationImage10', 'resImage10')"
+                                     title="Click to change photo • Right-click to reset">
+                                    <img 
+                                        id="resImage10"
+                                        src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                                        alt="Cottage 10"
+                                        onerror="this.src='https://via.placeholder.com/400x200/2a9d8f/fefaf3?text=Cottage+10'"
+                                    >
+                                </div>
+                                <div class="reservation-item-body">
+                                    <div class="reservation-item-header">
+                                        <h4>Cottage 10</h4>
+                                        <span class="price">₱500<span style="font-size:0.7rem;">/day</span></span>
+                                    </div>
+                                    <p>Premium beach house with wide veranda and direct access to the shore.</p>
+                                    <div class="reservation-meta">
+                                        <span><i class="fas fa-user"></i> 6 Guests</span>
+                                        <span><i class="fas fa-snowflake"></i> Aircon</span>
+                                        <span><i class="fas fa-umbrella-beach"></i> Beachfront</span>
+                                    </div>
+                                    <div class="reservation-item-actions">
+                                        <button class="btn-primary" onclick="openBookingModal('Cottage 10', 6)">
+                                            <i class="fas fa-plus"></i> Book
+                                        </button>
+                                        <button class="btn-secondary" onclick="viewCottage('Cottage 10')">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="search-bar">
+                        <input type="text" id="searchInput" placeholder="🔍 Search by Guest Name or Cottage...">
+                        <select id="statusFilter">
+                            <option>All Statuses</option>
+                            <option>Confirmed</option>
+                            <option>Pending</option>
+                            <option>Cancelled</option>
+                        </select>
+                        <button class="btn-primary" style="padding: 10px 20px;" onclick="applyFilter()"><i class="fas fa-filter"></i> Filter</button>
+                    </div>
+
+                    <div class="table-panel">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Guest</th>
+                                        <th>Contact</th>
+                                        <th>Address</th>
+                                        <th>Cottage</th>
+                                        <th>Date</th>
+                                        <th>Entrance Fee</th>
+                                        <th>Status</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reservationTableBody">
+                                    <tr>
+                                        <td><strong>#001</strong></td>
+                                        <td><strong>Nur-Ali A.</strong> <span style="font-size:0.7rem; color:#8d99ae;">+2 guests</span></td>
+                                        <td>0917 123 4567</td>
+                                        <td>Patikul, Sulu</td>
+                                        <td>Cottage 1</td>
+                                        <td>Sep 07, 2026</td>
+                                        <td><span class="fee-badge">₱30.00</span></td>
+                                        <td><span class="status confirmed">Confirmed</span></td>
+                                        <td class="action-icons" style="text-align: right;">
+                                            <i class="fas fa-eye" onclick="viewReservation(this)" title="View Details"></i>
+                                            <i class="fas fa-pen" onclick="editReservation(this)" title="Edit Reservation"></i>
+                                            <i class="fas fa-trash delete" onclick="deleteRow(this)" title="Delete"></i>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>#002</strong></td>
+                                        <td><strong>Fatimah S.</strong> <span style="font-size:0.7rem; color:#8d99ae;">+4 guests</span></td>
+                                        <td>0918 987 6543</td>
+                                        <td>Jolo, Sulu</td>
+                                        <td>Cottage 2</td>
+                                        <td>Sep 08, 2026</td>
+                                        <td><span class="fee-badge">₱50.00</span></td>
+                                        <td><span class="status pending">Pending</span></td>
+                                        <td class="action-icons" style="text-align: right;">
+                                            <i class="fas fa-eye" onclick="viewReservation(this)" title="View Details"></i>
+                                            <i class="fas fa-pen" onclick="editReservation(this)" title="Edit Reservation"></i>
+                                            <i class="fas fa-trash delete" onclick="deleteRow(this)" title="Delete"></i>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>#003</strong></td>
+                                        <td><strong>Juhari M.</strong> <span style="font-size:0.7rem; color:#8d99ae;">+1 guest</span></td>
+                                        <td>0920 555 1234</td>
+                                        <td>Indanan, Sulu</td>
+                                        <td>Cottage 3</td>
+                                        <td>Sep 09, 2026</td>
+                                        <td><span class="fee-badge">₱20.00</span></td>
+                                        <td><span class="status confirmed">Confirmed</span></td>
+                                        <td class="action-icons" style="text-align: right;">
+                                            <i class="fas fa-eye" onclick="viewReservation(this)" title="View Details"></i>
+                                            <i class="fas fa-pen" onclick="editReservation(this)" title="Edit Reservation"></i>
+                                            <i class="fas fa-trash delete" onclick="deleteRow(this)" title="Delete"></i>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>#004</strong></td>
+                                        <td><strong>Rashid H.</strong> <span style="font-size:0.7rem; color:#8d99ae;">+6 guests</span></td>
+                                        <td>0921 222 8899</td>
+                                        <td>Maimbung, Sulu</td>
+                                        <td>Cottage 4</td>
+                                        <td>Sep 10, 2026</td>
+                                        <td><span class="fee-badge">₱70.00</span></td>
+                                        <td><span class="status cancelled">Cancelled</span></td>
+                                        <td class="action-icons" style="text-align: right;">
+                                            <i class="fas fa-eye" onclick="viewReservation(this)" title="View Details"></i>
+                                            <i class="fas fa-pen" onclick="editReservation(this)" title="Edit Reservation"></i>
+                                            <i class="fas fa-trash delete" onclick="deleteRow(this)" title="Delete"></i>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>#005</strong></td>
+                                        <td><strong>Dayang M.</strong> <span style="font-size:0.7rem; color:#8d99ae;">+3 guests</span></td>
+                                        <td>0919 777 3344</td>
+                                        <td>Patikul, Sulu</td>
+                                        <td>Cottage 5</td>
+                                        <td>Sep 11, 2026</td>
+                                        <td><span class="fee-badge">₱40.00</span></td>
+                                        <td><span class="status pending">Pending</span></td>
+                                        <td class="action-icons" style="text-align: right;">
+                                            <i class="fas fa-eye" onclick="viewReservation(this)" title="View Details"></i>
+                                            <i class="fas fa-pen" onclick="editReservation(this)" title="Edit Reservation"></i>
+                                            <i class="fas fa-trash delete" onclick="deleteRow(this)" title="Delete"></i>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="pagination">
+                            <button class="page-btn" onclick="changePage(-1)"><i class="fas fa-chevron-left"></i> Previous</button>
+                            <span class="page-num" id="currentPage">1</span>
+                            <button class="page-btn" onclick="changePage(1)">Next <i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <input type="file" id="bookingHeroImage" accept="image/*" style="display:none;" onchange="saveCustomImage(event, 'bookingHeroImage', 'heroImage')">
+    <input type="file" id="reservationImage1" accept="image/*" style="display:none;" onchange="saveCustomImage(event, 'reservationImage1', 'resImage1')">
+    <input type="file" id="reservationImage2" accept="image/*" style="display:none;" onchange="saveCustomImage(event, 'reservationImage2', 'resImage2')">
+    <input type="file" id="reservationImage3" accept="image/*" style="display:none;" onchange="saveCustomImage(event, 'reservationImage3', 'resImage3')">
+    <input type="file" id="reservationImage4" accept="image/*" style="display:none;" onchange="saveCustomImage(event, 'reservationImage4', 'resImage4')">
+    <input type="file" id="reservationImage5" accept="image/*" style="display:none;" onchange="saveCustomImage(event, 'reservationImage5', 'resImage5')">
+    <input type="file" id="reservationImage6" accept="image/*" style="display:none;" onchange="saveCustomImage(event, 'reservationImage6', 'resImage6')">
+    <input type="file" id="reservationImage7" accept="image/*" style="display:none;" onchange="saveCustomImage(event, 'reservationImage7', 'resImage7')">
+    <input type="file" id="reservationImage8" accept="image/*" style="display:none;" onchange="saveCustomImage(event, 'reservationImage8', 'resImage8')">
+    <input type="file" id="reservationImage9" accept="image/*" style="display:none;" onchange="saveCustomImage(event, 'reservationImage9', 'resImage9')">
+    <input type="file" id="reservationImage10" accept="image/*" style="display:none;" onchange="saveCustomImage(event, 'reservationImage10', 'resImage10')">
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box" id="modalContent"></div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // ==========================================
+        // COTTAGE DATA — 10 cottages, ₱500 each
+        // ==========================================
+        const COTTAGE_PRICE = 500;
+        const COTTAGES = [
+            'Cottage 1', 'Cottage 2', 'Cottage 3', 'Cottage 4', 'Cottage 5',
+            'Cottage 6', 'Cottage 7', 'Cottage 8', 'Cottage 9', 'Cottage 10'
+        ];
+
+        // Build a dropdown options string for cottage selects
+        function buildCottageOptions(selected = '') {
+            return COTTAGES.map(c =>
+                `<option ${c === selected ? 'selected' : ''}>${c}</option>`
+            ).join('');
+        }
+
+        // ==========================================
+        // SHARED GUEST STORAGE (SYNC TO guest.html)
+        // ==========================================
+        const GUEST_STORAGE_KEY = 'quezonBeachGuests';
+
+        function readGuests() {
+            try {
+                return JSON.parse(localStorage.getItem(GUEST_STORAGE_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function writeGuests(guests) {
+            try {
+                localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(guests));
+            } catch (err) {
+                console.warn('Could not persist guests:', err);
+            }
+        }
+
+        function saveGuestFromReservation(name, contact, address, bookingCount = 1) {
+            if (!name) return;
+
+            const guests = readGuests();
+            const existing = guests.find(g => g.name.toLowerCase() === name.toLowerCase());
+
+            if (existing) {
+                if (contact) existing.contact = contact;
+                if (address) existing.address = address;
+                existing.bookings = (parseInt(existing.bookings, 10) || 0) + bookingCount;
+            } else {
+                const nextId = '#G' + String(guests.length + 1).padStart(3, '0');
+                guests.push({
+                    id: nextId,
+                    name: name,
+                    contact: contact || 'N/A',
+                    address: address || 'N/A',
+                    bookings: bookingCount
+                });
+            }
+
+            writeGuests(guests);
+        }
+
+        // ==========================================
+        // ENTRANCE FEE CONFIGURATION
+        // ==========================================
+        const ENTRANCE_FEE_PER_PERSON = 10;
+
+        function computeEntranceFee(guests) {
+            const count = parseInt(guests, 10) || 0;
+            return count * ENTRANCE_FEE_PER_PERSON;
+        }
+
+        function formatPeso(amount) {
+            return '₱' + Number(amount).toFixed(2);
+        }
+
+        // ==========================================
+        // MOBILE SIDEBAR TOGGLE
+        // ==========================================
+        const sidebar        = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const menuToggle     = document.getElementById('mobileMenuToggle');
+        const closeBtn       = document.getElementById('sidebarCloseBtn');
+
+        function openSidebar() {
+            sidebar.classList.add('open');
+            sidebarOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        if (menuToggle) menuToggle.addEventListener('click', openSidebar);
+        if (closeBtn)   closeBtn.addEventListener('click', closeSidebar);
+        if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+
+        document.querySelectorAll('.sidebar-nav a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) closeSidebar();
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSidebar();
+                closeModal();
+            }
+        });
+
+        // ==========================================
+        // CUSTOM IMAGE UPLOAD SYSTEM
+        // ==========================================
+        const DEFAULT_IMAGES = {
+            heroImage: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+            resImage1: 'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            resImage2: 'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            resImage3: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            resImage4: 'https://images.unsplash.com/photo-1540541338287-41700207dee6?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            resImage5: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            resImage6: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            resImage7: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            resImage8: 'https://images.unsplash.com/photo-1602002418082-a4443e081dd1?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            resImage9: 'https://images.unsplash.com/photo-1521783988139-89397d761dce?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            resImage10: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80'
+        };
+
+        function triggerUpload(inputId) {
+            document.getElementById(inputId).click();
+        }
+
+        function saveCustomImage(event, storageKey, imgElementId) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showToast('Please select a valid image file.', 'info');
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Image too large. Please choose a file under 2MB.', 'info');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageUrl = e.target.result;
+                document.getElementById(imgElementId).src = imageUrl;
+                try {
+                    localStorage.setItem(storageKey, imageUrl);
+                    showToast('Photo updated successfully!', 'success');
+                } catch (err) {
+                    showToast('Could not save photo permanently.', 'info');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeCustomImage(event, storageKey, imgElementId) {
+            if (event) event.preventDefault();
+            if (!localStorage.getItem(storageKey)) return;
+            if (!confirm('Delete custom photo and restore the default?')) return;
+
+            localStorage.removeItem(storageKey);
+            document.getElementById(imgElementId).src = DEFAULT_IMAGES[imgElementId];
+            showToast('Custom photo deleted. Default restored.', 'info');
+        }
+
+        function restoreCustomImages() {
+            Object.keys(DEFAULT_IMAGES).forEach(imgId => {
+                let storageKey;
+                if (imgId === 'heroImage') {
+                    storageKey = 'bookingHeroImage';
+                } else {
+                    const num = imgId.replace('resImage', '');
+                    storageKey = 'reservationImage' + num;
+                }
+                const saved = localStorage.getItem(storageKey);
+                if (saved) {
+                    const el = document.getElementById(imgId);
+                    if (el) el.src = saved;
+                }
+            });
+        }
+
+        // ==========================================
+        // MODAL HELPERS
+        // ==========================================
+        function openModal(htmlContent) {
+            document.getElementById('modalContent').innerHTML = htmlContent;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        // ==========================================
+        // TOAST
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-info-circle';
+            toast.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // ==========================================
+        // ROW DATA HELPERS
+        // ==========================================
+        function getRowData(row) {
+            const cells = row.cells;
+            return {
+                id: cells[0].innerText.trim(),
+                guest: cells[1].querySelector('strong') ? cells[1].querySelector('strong').innerText.trim() : cells[1].innerText.trim(),
+                guests: (cells[1].querySelector('span') ? cells[1].querySelector('span').innerText.trim() : '').replace('+','').replace(' guests','').replace(' guest',''),
+                contact: cells[2].innerText.trim(),
+                address: cells[3].innerText.trim(),
+                cottage: cells[4].innerText.trim(),
+                date: cells[5].innerText.trim(),
+                fee: cells[6].innerText.trim(),
+                status: cells[7].innerText.trim()
+            };
+        }
+
+        // ==========================================
+        // VIEW RESERVATION (EYE ICON)
+        // ==========================================
+        function viewReservation(icon) {
+            const row = icon.closest('tr');
+            const data = getRowData(row);
+
+            openModal(`
+                <div class="modal-header">
+                    <h3><i class="fas fa-eye"></i> Reservation Details</h3>
+                    <button class="modal-close" onclick="closeModal()">&times;</button>
+                </div>
+
+                <div class="details-list">
+                    <div class="details-row">
+                        <span class="details-label">Reservation ID</span>
+                        <span class="details-value">${data.id}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">Guest Name</span>
+                        <span class="details-value">${data.guest}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">Number of Guests</span>
+                        <span class="details-value">${data.guests || '1'} guest(s)</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">Contact</span>
+                        <span class="details-value">${data.contact}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">Address</span>
+                        <span class="details-value">${data.address}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">Cottage</span>
+                        <span class="details-value">${data.cottage}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">Date</span>
+                        <span class="details-value">${data.date}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">Entrance Fee</span>
+                        <span class="details-value" style="color:#2a9d8f;">${data.fee}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">Status</span>
+                        <span class="details-value">
+                            <span class="status ${data.status.toLowerCase()}">${data.status}</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button class="btn-secondary" onclick="closeModal()">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                </div>
+            `);
+        }
+
+        // ==========================================
+        // EDIT RESERVATION (PEN ICON)
+        // ==========================================
+        function editReservation(icon) {
+            const row = icon.closest('tr');
+            const data = getRowData(row);
+
+            // Parse date for input
+            let dateValue = '';
+            try {
+                const parsed = new Date(data.date);
+                if (!isNaN(parsed)) {
+                    dateValue = parsed.toISOString().split('T')[0];
+                }
+            } catch (e) { dateValue = ''; }
+
+            openModal(`
+                <div class="modal-header">
+                    <h3><i class="fas fa-pen"></i> Edit Reservation ${data.id}</h3>
+                    <button class="modal-close" onclick="closeModal()">&times;</button>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Guest Name</label>
+                        <input type="text" id="editGuestName" value="${data.guest}">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="text" id="editGuestContact" value="${data.contact}">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Address</label>
+                        <input type="text" id="editGuestAddress" value="${data.address}">
+                    </div>
+                    <div class="form-group">
+                        <label>Guests Count</label>
+                        <input type="number" id="editGuestCount" value="${data.guests || 2}" min="1"
+                               oninput="updateEditEntranceFeePreview()">
+                    </div>
+                    <div class="form-group">
+                        <label>Cottage</label>
+                        <select id="editCottage">
+                            ${buildCottageOptions(data.cottage)}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="editDate" value="${dateValue}">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="editStatus">
+                            <option ${data.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option ${data.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                            <option ${data.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="fee-preview">
+                    <div class="fee-label">
+                        <i class="fas fa-ticket-alt" style="color:#2a9d8f; margin-right:6px;"></i>
+                        Entrance Fee
+                        <small>₱${ENTRANCE_FEE_PER_PERSON}.00 per person</small>
+                    </div>
+                    <div class="fee-amount" id="editEntranceFeePreview">${formatPeso(computeEntranceFee(data.guests || 2))}</div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn-primary" onclick="saveEditReservation('${data.id}')">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            `);
+        }
+
+        function updateEditEntranceFeePreview() {
+            const guests = document.getElementById('editGuestCount').value;
+            const fee = computeEntranceFee(guests);
+            const preview = document.getElementById('editEntranceFeePreview');
+            if (preview) preview.textContent = formatPeso(fee);
+        }
+
+        function saveEditReservation(reservationId) {
+            const rows = document.querySelectorAll('#reservationTableBody tr');
+            let targetRow = null;
+
+            rows.forEach(row => {
+                const id = row.cells[0].innerText.trim();
+                if (id === reservationId) targetRow = row;
+            });
+
+            if (!targetRow) {
+                showToast('Reservation not found.', 'info');
+                return;
+            }
+
+            const name = document.getElementById('editGuestName').value.trim();
+            const contact = document.getElementById('editGuestContact').value.trim();
+            const address = document.getElementById('editGuestAddress').value.trim();
+            const guests = document.getElementById('editGuestCount').value;
+            const cottage = document.getElementById('editCottage').value;
+            const dateVal = document.getElementById('editDate').value;
+            const status = document.getElementById('editStatus').value;
+
+            if (!name) {
+                showToast('Please enter the Guest Name!', 'info');
+                return;
+            }
+            if (!dateVal) {
+                showToast('Please select a Date!', 'info');
+                return;
+            }
+
+            const entranceFee = computeEntranceFee(guests);
+            const dateObj = new Date(dateVal);
+            const formattedDate = dateObj.toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric'
+            });
+
+            targetRow.cells[1].innerHTML = `<strong>${name}</strong> <span style="font-size:0.7rem; color:#8d99ae;">+${guests} guests</span>`;
+            targetRow.cells[2].innerText = contact || 'N/A';
+            targetRow.cells[3].innerText = address || 'N/A';
+            targetRow.cells[4].innerText = cottage;
+            targetRow.cells[5].innerText = formattedDate;
+            targetRow.cells[6].innerHTML = `<span class="fee-badge">${formatPeso(entranceFee)}</span>`;
+            targetRow.cells[7].innerHTML = `<span class="status ${status.toLowerCase()}">${status}</span>`;
+
+            saveGuestFromReservation(name, contact, address, 0);
+
+            document.getElementById('modalContent').innerHTML = `
+                <div style="text-align:center; padding: 20px;">
+                    <i class="fas fa-check-circle success-icon"></i>
+                    <h3 style="color:#264653;">Reservation Updated!</h3>
+                    <p style="color:#8d99ae; margin-bottom:20px;">
+                        Reservation <strong>${reservationId}</strong> has been successfully updated.
+                    </p>
+                    <button class="btn-primary" onclick="closeModal()" style="margin:0 auto;">
+                        OK, Got it!
+                    </button>
+                </div>
+            `;
+
+            showToast('Reservation updated & synced to Guest page!', 'success');
+        }
+
+        // ==========================================
+        // BOOKING MODAL
+        // ==========================================
+        function openBookingModal(presetCottage = '', presetGuests = 2) {
+            const today = new Date().toISOString().split('T')[0];
+            const initialFee = computeEntranceFee(presetGuests);
+
+            openModal(`
+                <div class="modal-header">
+                    <h3><i class="fas fa-plus-circle"></i> Add New Reservation</h3>
+                    <button class="modal-close" onclick="closeModal()">&times;</button>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Guest Name</label>
+                        <input type="text" id="newGuestName" placeholder="Full Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="text" id="newGuestContact" placeholder="09XX XXX XXXX">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Address</label>
+                        <input type="text" id="newGuestAddress" placeholder="City, Province">
+                    </div>
+                    <div class="form-group">
+                        <label>Guests Count</label>
+                        <input type="number" id="newGuestCount" value="${presetGuests}" min="1"
+                               oninput="updateEntranceFeePreview()">
+                    </div>
+                    <div class="form-group">
+                        <label>Cottage</label>
+                        <select id="newCottage">
+                            ${buildCottageOptions(presetCottage)}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="newDate" value="${today}">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="newStatus">
+                            <option>Pending</option>
+                            <option>Confirmed</option>
+                            <option>Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="fee-preview">
+                    <div class="fee-label">
+                        <i class="fas fa-ticket-alt" style="color:#2a9d8f; margin-right:6px;"></i>
+                        Entrance Fee
+                        <small>₱${ENTRANCE_FEE_PER_PERSON}.00 per person</small>
+                    </div>
+                    <div class="fee-amount" id="entranceFeePreview">${formatPeso(initialFee)}</div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn-primary" onclick="saveBooking()">
+                        <i class="fas fa-save"></i> Save Reservation
+                    </button>
+                    <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            `);
+
+            setTimeout(() => document.getElementById('newGuestName').focus(), 250);
+        }
+
+        function updateEntranceFeePreview() {
+            const guests = document.getElementById('newGuestCount').value;
+            const fee = computeEntranceFee(guests);
+            const preview = document.getElementById('entranceFeePreview');
+            if (preview) preview.textContent = formatPeso(fee);
+        }
+
+        function saveBooking() {
+            const name = document.getElementById('newGuestName').value.trim();
+            const contact = document.getElementById('newGuestContact').value.trim();
+            const address = document.getElementById('newGuestAddress').value.trim();
+            const guests = document.getElementById('newGuestCount').value;
+            const cottage = document.getElementById('newCottage').value;
+            const dateVal = document.getElementById('newDate').value;
+            const status = document.getElementById('newStatus').value;
+
+            if (!name) {
+                showToast('Please enter the Guest Name!', 'info');
+                return;
+            }
+            if (!dateVal) {
+                showToast('Please select a Date!', 'info');
+                return;
+            }
+
+            const entranceFee = computeEntranceFee(guests);
+
+            const dateObj = new Date(dateVal);
+            const formattedDate = dateObj.toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric'
+            });
+
+            const rowCount = document.querySelectorAll('#reservationTableBody tr').length;
+            const newId = '#' + String(rowCount + 1).padStart(3, '0');
+
+            const newRow = `
+                <tr>
+                    <td><strong>${newId}</strong></td>
+                    <td><strong>${name}</strong> <span style="font-size:0.7rem; color:#8d99ae;">+${guests} guests</span></td>
+                    <td>${contact || 'N/A'}</td>
+                    <td>${address || 'N/A'}</td>
+                    <td>${cottage}</td>
+                    <td>${formattedDate}</td>
+                    <td><span class="fee-badge">${formatPeso(entranceFee)}</span></td>
+                    <td><span class="status ${status.toLowerCase()}">${status}</span></td>
+                    <td class="action-icons" style="text-align: right;">
+                        <i class="fas fa-eye" onclick="viewReservation(this)" title="View Details"></i>
+                        <i class="fas fa-pen" onclick="editReservation(this)" title="Edit Reservation"></i>
+                        <i class="fas fa-trash delete" onclick="deleteRow(this)" title="Delete"></i>
+                    </td>
+                </tr>
+            `;
+
+            document.getElementById('reservationTableBody').insertAdjacentHTML('beforeend', newRow);
+
+            saveGuestFromReservation(name, contact, address, 1);
+
+            document.getElementById('modalContent').innerHTML = `
+                <div style="text-align:center; padding: 20px;">
+                    <i class="fas fa-check-circle success-icon"></i>
+                    <h3 style="color:#264653;">Reservation Saved!</h3>
+                    <p style="color:#8d99ae; margin-bottom:8px;">
+                        Guest <strong>${name}</strong> has been booked at <strong>${cottage}</strong>.
+                    </p>
+                    <p style="color:#264653; font-weight:600; margin-bottom:8px;">
+                        Entrance Fee: <span style="color:#2a9d8f;">${formatPeso(entranceFee)}</span>
+                        <span style="font-size:0.75rem; color:#8d99ae; font-weight:500;">(${guests} × ₱${ENTRANCE_FEE_PER_PERSON})</span>
+                    </p>
+                    <p style="color:#2a9d8f; font-size:0.8rem; margin-bottom:20px;">
+                        <i class="fas fa-check"></i> Guest automatically added to Guest list
+                    </p>
+                    <button class="btn-primary" onclick="closeModal()" style="margin:0 auto;">
+                        OK, Got it!
+                    </button>
+                </div>
+            `;
+
+            showToast(`Reservation for ${name} saved & synced to Guest page!`, 'success');
+
+            setTimeout(() => {
+                const rows = document.querySelectorAll('#reservationTableBody tr');
+                if (rows.length > 0) {
+                    rows[rows.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 600);
+        }
+
+        // ==========================================
+        // ADMIN PROFILE
+        // ==========================================
+        const DEFAULT_ADMIN_AVATAR = 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
+
+        function openAdminProfile() {
+            const name = localStorage.getItem('adminName') || 'Admin User';
+            const email = localStorage.getItem('adminEmail') || 'admin@quezonbeach.ph';
+            const role = localStorage.getItem('adminRole') || 'Administrator';
+            const avatar = localStorage.getItem('adminAvatar') || DEFAULT_ADMIN_AVATAR;
+
+            openModal(`
+                <div class="modal-header">
+                    <h3><i class="fas fa-user-shield"></i> Admin Profile</h3>
+                    <button class="modal-close" onclick="closeModal()">&times;</button>
+                </div>
+
+                <div class="profile-preview">
+                    <img id="adminPreview" src="${avatar}" alt="Admin Avatar"
+                         onclick="document.getElementById('adminAvatarUpload').click()"
+                         title="Click to change profile photo">
+                    <small>Click photo to change</small>
+                    <button class="delete-avatar" id="deleteAvatarBtn" 
+                            onclick="deleteAdminAvatar()" 
+                            style="${localStorage.getItem('adminAvatar') ? 'display:inline-block' : 'display:none'};">
+                        <i class="fas fa-trash"></i> Delete photo
+                    </button>
+                    <input type="file" id="adminAvatarUpload" accept="image/*" 
+                           onchange="saveAdminAvatar(event)" style="display:none;">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="editAdminName" value="${name}">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="editAdminEmail" value="${email}">
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select id="editAdminRole">
+                            <option ${role === 'Administrator' ? 'selected' : ''}>Administrator</option>
+                            <option ${role === 'Manager' ? 'selected' : ''}>Manager</option>
+                            <option ${role === 'Staff' ? 'selected' : ''}>Staff</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn-primary" onclick="saveAdminProfile()">
+                        <i class="fas fa-save"></i> Save Profile
+                    </button>
+                    <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            `);
+        }
+
+        function saveAdminAvatar(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showToast('Please select a valid image file.', 'info');
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Image too large. Please choose a file under 2MB.', 'info');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageUrl = e.target.result;
+                document.getElementById('adminPreview').src = imageUrl;
+                try {
+                    localStorage.setItem('adminAvatar', imageUrl);
+                    showToast('Profile photo updated!', 'success');
+                } catch (err) {
+                    showToast('Could not save photo permanently.', 'info');
+                }
+                const delBtn = document.getElementById('deleteAvatarBtn');
+                if (delBtn) delBtn.style.display = 'inline-block';
+                updateAdminChip();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function deleteAdminAvatar() {
+            if (!localStorage.getItem('adminAvatar')) return;
+            if (!confirm('Remove your custom profile photo?')) return;
+
+            localStorage.removeItem('adminAvatar');
+            document.getElementById('adminPreview').src = DEFAULT_ADMIN_AVATAR;
+            const delBtn = document.getElementById('deleteAvatarBtn');
+            if (delBtn) delBtn.style.display = 'none';
+            updateAdminChip();
+            showToast('Profile photo removed.', 'info');
+        }
+
+        function saveAdminProfile() {
+            const name = document.getElementById('editAdminName').value.trim();
+            const email = document.getElementById('editAdminEmail').value.trim();
+            const role = document.getElementById('editAdminRole').value;
+
+            if (!name || !email) {
+                showToast('Please fill in name and email.', 'info');
+                return;
+            }
+            if (!email.includes('@')) {
+                showToast('Please enter a valid email address.', 'info');
+                return;
+            }
+
+            localStorage.setItem('adminName', name);
+            localStorage.setItem('adminEmail', email);
+            localStorage.setItem('adminRole', role);
+
+            updateAdminChip();
+            showToast('Admin profile saved!', 'success');
+            setTimeout(() => closeModal(), 900);
+        }
+
+        function updateAdminChip() {
+            const name = localStorage.getItem('adminName') || 'Admin';
+            const avatar = localStorage.getItem('adminAvatar') || DEFAULT_ADMIN_AVATAR;
+            document.getElementById('adminNameChip').textContent = name.split(' ')[0];
+            document.getElementById('adminAvatarChip').src = avatar;
+        }
+
+        // ==========================================
+        // LOGO UPLOAD / SAVE / DELETE
+        // ==========================================
+        const DEFAULT_LOGO = document.getElementById('logoImg').src;
+
+        function saveLogo(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showToast('Please select a valid image file.', 'info');
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Image too large. Please choose a file under 2MB.', 'info');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageUrl = e.target.result;
+                document.getElementById('logoImg').src = imageUrl;
+                try {
+                    localStorage.setItem('beachLogo', imageUrl);
+                    showToast('Logo saved successfully!', 'success');
+                } catch (err) {
+                    showToast('Could not save logo permanently.', 'info');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeLogo(event) {
+            if (event) event.preventDefault();
+            if (!localStorage.getItem('beachLogo')) return;
+
+            if (!confirm('Delete custom logo and restore the default?')) return;
+
+            localStorage.removeItem('beachLogo');
+            document.getElementById('logoImg').src = DEFAULT_LOGO;
+            showToast('Custom logo deleted. Default restored.', 'info');
+        }
+
+        // ==========================================
+        // COTTAGE VIEW
+        // ==========================================
+        function viewCottage(cottageName) {
+            openModal(`
+                <div class="modal-header">
+                    <h3><i class="fas fa-eye"></i> View ${cottageName}</h3>
+                    <button class="modal-close" onclick="closeModal()">&times;</button>
+                </div>
+                <div style="padding: 10px;">
+                    <p><strong>Name:</strong> ${cottageName}</p>
+                    <p><strong>Capacity:</strong> 4 guests</p>
+                    <p><strong>Price per Day:</strong> ₱${COTTAGE_PRICE}.00</p>
+                    <p><strong>Entrance Fee:</strong> ₱${ENTRANCE_FEE_PER_PERSON}.00 per person</p>
+                    <p><strong>Status:</strong> <span class="status confirmed">Available</span></p>
+                    <p><strong>Amenities:</strong> Aircon, Wifi, Grilling Area</p>
+                </div>
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button class="btn-secondary" onclick="closeModal()">Close</button>
+                </div>
+            `);
+        }
+
+        // ==========================================
+        // RESERVATIONS LOGIC
+        // ==========================================
+        let currentPage = 1;
+
+        function deleteRow(btn) {
+            if (!confirm('Delete this reservation?')) return;
+            const row = btn.closest('tr');
+            row.remove();
+            showToast('Reservation deleted.', 'info');
+        }
+
+        function applyFilter() {
+            const searchVal = document.getElementById('searchInput').value.trim();
+            const statusVal = document.getElementById('statusFilter').value;
+
+            if (searchVal !== '' || statusVal !== 'All Statuses') {
+                showToast(`Filter applied: Status = ${statusVal}`, 'info');
+            } else {
+                showToast('Please enter a search term or select a status.', 'info');
+            }
+        }
+
+        function changePage(direction) {
+            const maxPage = 4;
+            currentPage += direction;
+
+            if (currentPage < 1) {
+                currentPage = 1;
+                showToast('You are already on the first page.', 'info');
+            } else if (currentPage > maxPage) {
+                currentPage = maxPage;
+                showToast('You are already on the last page.', 'info');
+            } else {
+                document.getElementById('currentPage').innerText = currentPage;
+            }
+        }
+
+        // ==========================================
+        // ON PAGE LOAD
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedLogo = localStorage.getItem('beachLogo');
+            if (savedLogo) document.getElementById('logoImg').src = savedLogo;
+            updateAdminChip();
+            restoreCustomImages();
+
+            if (readGuests().length === 0) {
+                writeGuests([
+                    { id: '#G001', name: 'Nur-Ali A.',   contact: '0917 123 4567', address: 'Patikul, Sulu',  bookings: 3 },
+                    { id: '#G002', name: 'Fatimah S.',   contact: '0918 987 6543', address: 'Jolo, Sulu',     bookings: 5 },
+                    { id: '#G003', name: 'Juhari M.',    contact: '0920 555 1234', address: 'Indanan, Sulu',  bookings: 1 },
+                    { id: '#G004', name: 'Rashid H.',    contact: '0921 222 8899', address: 'Maimbung, Sulu', bookings: 2 },
+                    { id: '#G005', name: 'Dayang M.',    contact: '0919 777 3344', address: 'Patikul, Sulu',  bookings: 4 }
+                ]);
+            }
+        });
+    </script>
+
+</body>
+</html>
